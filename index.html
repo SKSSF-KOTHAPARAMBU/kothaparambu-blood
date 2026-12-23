@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKSSF Kothaparambu blood registry</title>
+<meta name="claude:search" content="Blood donor registration page for the SKSSF Kothaparambu unit, in Malayalam and English. Visitors register their blood group and phone number; admins sign in to search donors by group, see who is eligible to donate now, call or WhatsApp them, and export the list. Green, blue and white with the SKSSF flag. Also called a blood bank directory or blood group collection form.">
+<meta name="description" content="SKSSF കോതപറമ്പ് യൂണിറ്റ് രക്തദാതാക്കളുടെ രജിസ്ട്രി. നിങ്ങളുടെ രക്തഗ്രൂപ്പ് രജിസ്റ്റർ ചെയ്യൂ.">
+<meta property="og:title" content="SKSSF കോതപറമ്പ് യൂണിറ്റ് | രക്തദാതാക്കളുടെ രജിസ്ട്രി">
+<meta property="og:description" content="രക്തം നൽകാം, ജീവൻ രക്ഷിക്കാം. രണ്ട് മിനിറ്റിൽ രജിസ്റ്റർ ചെയ്യൂ.">
+<meta name="theme-color" content="#17703a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SETTINGS — ഇവിടെ മാത്രം മാറ്റിയാൽ മതി (see SETUP.md)
+     Paste your own Firebase web-app config below. While apiKey is empty
+     the page runs in DEMO mode and keeps data only in this browser.
+     ═══════════════════════════════════════════════════════════════════ -->
+<script>
+window.REGISTRY_CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    databaseURL: "",
+    projectId: "",
+    appId: ""
+  },
+  unitMl: "കോതപറമ്പ്",
+  unitEn: "Kothaparambu",
+  defaultDistrict: "Thrissur",
+  siteUrl: ""            // optional: the public link to share, e.g. https://yourname.github.io/blood/
+};
+</script>
+
+<style>
+/* Layout idea: one narrow column for the public (phone first), a wider working
+   surface for the admin list. Flag colours carry the brand; red is kept for blood groups only. */
+:root{
+  --bg:#f3f7f4;
+  --surface:#ffffff;
+  --ink:#13211a;
+  --muted:#586a60;
+  --line:#d5dfd8;
+  --brand:#17703a;
+  --brand-strong:#0f5229;
+  --on-brand:#ffffff;
+  --blue:#1f6fb2;
+  --blood:#b83227;
+  --blood-soft:#fbe9e6;
+  --hero:#0f4d2a;
+  --on-hero:#ffffff;
+  --hero-accent:#ffb9ad;
+  --ok:#17703a;
+  --ok-soft:#e1f3e7;
+  --warn:#8f5800;
+  --warn-soft:#fdf0d6;
+  --off:#66736c;
+  --off-soft:#e9eeea;
+  --font-display:"Anek Malayalam","Noto Sans Malayalam",system-ui,sans-serif;
+  --font-body:"Noto Sans Malayalam",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1512;--surface:#17201c;--ink:#e7efea;--muted:#9db0a5;--line:#2a3831;
+    --brand:#43b06c;--brand-strong:#5cc583;--on-brand:#06140c;--blue:#6db3ec;
+    --blood:#f0776a;--blood-soft:#3a1d1a;--hero:#0d2f1c;--ok:#5cc583;--ok-soft:#173224;
+    --warn:#f0b955;--warn-soft:#3a2c10;--off:#9aa8a0;--off-soft:#232d28;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1512;--surface:#17201c;--ink:#e7efea;--muted:#9db0a5;--line:#2a3831;
+  --brand:#43b06c;--brand-strong:#5cc583;--on-brand:#06140c;--blue:#6db3ec;
+  --blood:#f0776a;--blood-soft:#3a1d1a;--hero:#0d2f1c;--ok:#5cc583;--ok-soft:#173224;
+  --warn:#f0b955;--warn-soft:#3a2c10;--off:#9aa8a0;--off-soft:#232d28;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.65}
+h1,h2,h3{font-family:var(--font-display);line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+.flag{display:flex;height:5px}
+.flag i{flex:1}
+.flag i:nth-child(1){background:var(--blue)}
+.flag i:nth-child(2){background:var(--surface)}
+.flag i:nth-child(3){background:var(--brand)}
+
+header.site{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-right:auto;min-width:0}
+.brand svg{flex:none}
+.flagimg{border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.3);display:block}
+.heroflag{border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);margin-bottom:22px}
+.brand b{display:block;font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.25}
+.brand small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+nav.tabs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav.tabs a{padding:7px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14.5px}
+nav.tabs a[aria-current="page"]{background:var(--ok-soft);color:var(--brand-strong)}
+.lang{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer}
+
+main{padding:0 0 40px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px}
+.narrow{max-width:680px}
+.stack{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+.demo{background:var(--warn-soft);color:var(--warn);border-bottom:1px solid var(--line);font-size:14px}
+.demo div{max-width:1040px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.demo button{margin-left:auto}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:10px 16px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.primary:hover{background:var(--brand-strong);border-color:var(--brand-strong)}
+.btn.danger{color:var(--blood);border-color:var(--blood)}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13.5px;border-radius:8px}
+.btn[disabled]{opacity:.6;cursor:progress}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* home */
+.band{background:var(--hero);color:var(--on-hero);position:relative;overflow:hidden}
+.band-art{position:absolute;right:-60px;top:-40px;width:340px;height:400px;fill:var(--on-hero);opacity:.06;pointer-events:none}
+.band-grid{display:grid;grid-template-columns:1fr minmax(360px,440px);gap:40px;align-items:start;padding-top:40px;padding-bottom:40px;position:relative}
+.pitch{padding-top:24px}
+.pitch h1{font-size:clamp(34px,7vw,54px);font-weight:700;line-height:1.2}
+.pitch h1 span{color:var(--hero-accent)}
+.pitch>p{max-width:30em;margin-top:14px;opacity:.9;font-size:17px}
+.ticks{list-style:none;margin:18px 0 22px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ticks li{padding-left:30px;position:relative;font-weight:500}
+.ticks li::before{content:"";position:absolute;left:0;top:.28em;width:20px;height:20px;border-radius:50%;background:var(--hero-accent)}
+.ticks li::after{content:"";position:absolute;left:5.5px;top:.62em;width:9px;height:5px;border-left:2.5px solid var(--hero);border-bottom:2.5px solid var(--hero);transform:rotate(-45deg)}
+.btn.ghost{background:transparent;border-color:var(--on-hero);color:var(--on-hero)}
+.btn.ghost:hover{background:rgba(255,255,255,.12);border-color:var(--on-hero)}
+.btn.big{min-height:52px;font-size:17px}
+#register{scroll-margin-top:84px}
+.formcard{color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.22);border-color:transparent;padding:22px}
+.formcard h2{font-size:22px;margin-bottom:14px}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 12px}
+details.more summary{cursor:pointer;padding:11px 0;font-weight:600;font-size:14.5px;color:var(--blue)}
+details.more .fgrid{padding:4px 0 14px}
+.tickmark{width:52px;height:52px;border-radius:50%;background:var(--ok-soft);position:relative;margin-bottom:12px}
+.tickmark::after{content:"";position:absolute;left:15px;top:16px;width:22px;height:12px;border-left:4px solid var(--ok);border-bottom:4px solid var(--ok);transform:rotate(-45deg)}
+@media (max-width:860px){
+  .band-grid{grid-template-columns:1fr;gap:22px;padding-top:22px;padding-bottom:26px}
+  .pitch{padding-top:0}
+  .pitch>p{font-size:16px;margin-top:10px}
+  .heroflag{width:96px;height:63px;margin-bottom:14px}
+  .ticks{margin:14px 0 0}
+  .pitch .btn.ghost{display:none}
+}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--on-brand);font-weight:700;font-size:14px;margin-bottom:8px}
+.steps h3{font-size:16.5px}
+.steps p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.checks{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.checks li{padding-left:26px;position:relative;font-size:15px}
+.checks li::before{content:"";position:absolute;left:4px;top:.5em;width:10px;height:6px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table.compat{border-collapse:collapse;width:100%;font-size:14.5px}
+table.compat th,table.compat td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.compat th{color:var(--muted);font-weight:500;font-size:13px}
+.bg{display:inline-grid;place-items:center;min-width:44px;height:28px;padding:0 8px;border-radius:8px 8px 8px 3px;background:var(--blood-soft);color:var(--blood);font-family:var(--font-display);font-weight:700;font-size:15px}
+.bg.lg{min-width:52px;height:44px;font-size:18px;border-radius:12px 12px 12px 4px}
+
+/* forms */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fgrid .full{grid-column:1/-1}
+@media (max-width:520px){.fgrid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field .lbl{font-weight:600;font-size:14.5px}
+.field .hint{color:var(--muted);font-size:13px}
+.req{color:var(--blood)}
+input[type=text],input[type=tel],input[type=number],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:grid;place-items:center;height:52px;border:1.5px solid var(--line);border-radius:12px 12px 12px 4px;font-family:var(--font-display);font-weight:700;font-size:17px;background:var(--surface)}
+.chips input:checked+span{background:var(--blood);border-color:var(--blood);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.consent input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--brand)}
+.msg{border-radius:10px;padding:10px 14px;font-size:14.5px}
+.msg.err{background:var(--blood-soft);color:var(--blood)}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.msg.info{background:var(--off-soft);color:var(--ink)}
+.done{text-align:left}
+.done h2{color:var(--ok);font-size:24px}
+
+/* admin */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.tile b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13.5px}
+.gfilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+.gfilter button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px 12px 12px 4px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.gfilter button b{font-family:var(--font-display);font-size:17px;color:var(--blood)}
+.gfilter button small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.gfilter button[aria-pressed="true"]{background:var(--blood);border-color:var(--blood)}
+.gfilter button[aria-pressed="true"] b,.gfilter button[aria-pressed="true"] small{color:#fff}
+.tools{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:14.5px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--brand)}
+.list{display:flex;flex-direction:column;gap:8px}
+.donor{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center}
+.donor .who{min-width:0}
+.donor .who b{font-size:16.5px;font-weight:600;overflow-wrap:anywhere}
+.donor .meta{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.donor .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.donor .note{grid-column:1/-1;font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.pill.off{background:var(--off-soft);color:var(--off)}
+@media (max-width:520px){.donor{grid-template-columns:auto 1fr}.donor .pill{grid-column:1/-1;justify-self:start}}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;border:1px dashed var(--line);border-radius:var(--r)}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font-size:20px;margin-bottom:12px}
+pre.preview{white-space:pre-wrap;background:var(--off-soft);border-radius:10px;padding:12px;font-family:var(--font-body);font-size:14.5px;margin:0}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14.5px;z-index:50;max-width:calc(100vw - 32px)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer div{max-width:1040px;margin:0 auto;padding:16px}
+
+#print-area{display:none}
+@media print{
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block;color:#000;background:#fff;font-size:11pt}
+  #print-area h1{font-size:15pt;margin-bottom:4pt}
+  #print-area table{border-collapse:collapse;width:100%;margin-top:8pt}
+  #print-area th,#print-area td{border:1px solid #777;padding:3pt 5pt;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- SKSSF flag, drawn once and reused. To use the official artwork instead, replace the contents of this <symbol>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="skssf-flag" viewBox="0 0 560 370">
+    <rect width="280" height="240" fill="#2a7fc1"/>
+    <rect x="280" width="280" height="240" fill="#f3f5f3"/>
+    <rect y="240" width="560" height="130" fill="#1e7a35"/>
+    <circle cx="122" cy="122" r="70" fill="#fff"/>
+    <circle cx="148" cy="106" r="59" fill="#2a7fc1"/>
+    <polygon points="190,58 197,81 221,81 202,95 209,118 190,104 171,118 178,95 159,81 183,81" fill="#fff"/>
+    <g fill="#dfe4df" stroke="#3d4a42" stroke-width="4" stroke-linejoin="round">
+      <rect x="338" y="92" width="22" height="98"/><path d="M338 92 L349 66 L360 92Z"/>
+      <rect x="480" y="92" width="22" height="98"/><path d="M480 92 L491 66 L502 92Z"/>
+      <path d="M378 150 Q378 84 420 84 Q462 84 462 150Z"/>
+      <rect x="326" y="150" width="188" height="40"/>
+      <path d="M408 190 v-18 a12 12 0 0 1 24 0 v18" fill="#f3f5f3"/>
+    </g>
+    <path d="M420 84 V62" stroke="#3d4a42" stroke-width="4" stroke-linecap="round"/>
+    <text x="280" y="328" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="78" font-weight="900" fill="#fff" letter-spacing="8">SKSSF</text>
+  </symbol>
+</svg>
+<div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="demo" id="demo-banner" hidden><div><span data-i18n="demoBanner"></span><button class="btn sm" type="button" id="demo-clear" data-i18n="demoClear"></button></div></div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="#home">
+      <svg class="flagimg" width="58" height="38" role="img" aria-label="SKSSF flag"><use href="#skssf-flag"/></svg>
+      <span><b data-i18n="brand"></b><small data-i18n="brandSub"></small></span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#home" data-nav="home" data-i18n="navHome"></a>
+      <a href="#admin" data-nav="admin" data-i18n="navAdmin"></a>
+      <button class="lang" type="button" id="lang-btn" aria-label="Change language"></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ───────────── HOME (banner + registration form) ───────────── -->
+<section id="view-home">
+  <div class="band">
+    <svg class="band-art" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1C17 1 2 17.5 2 26a15 15 0 0 0 30 0C32 17.5 17 1 17 1Z"/></svg>
+    <div class="wrap band-grid">
+      <div class="pitch">
+        <svg class="flagimg heroflag" width="132" height="87" role="img" aria-label="SKSSF flag"><use href="#skssf-flag"/></svg>
+        <h1 data-i18n-html="heroTitle"></h1>
+        <p data-i18n="heroSub"></p>
+        <ul class="ticks">
+          <li data-i18n="tick1"></li><li data-i18n="tick2"></li><li data-i18n="tick3"></li>
+        </ul>
+        <a class="btn ghost" id="share-site" target="_blank" rel="noopener" data-i18n="ctaShare"></a>
+      </div>
+
+      <div id="register">
+        <form class="card formcard" id="reg-form" novalidate>
+          <h2 data-i18n="regTitle"></h2>
+          <div class="fgrid">
+            <div class="field full"><span class="lbl" id="r-blood-lbl"><span data-i18n="fBloodQ"></span> <span class="req">*</span></span>
+              <div class="chips" role="radiogroup" aria-labelledby="r-blood-lbl" id="r-blood"></div></div>
+            <div class="field full"><label for="r-name"><span data-i18n="fName"></span> <span class="req">*</span></label><input type="text" id="r-name" maxlength="80" autocomplete="name"></div>
+            <div class="field"><label for="r-phone"><span data-i18n="fPhone"></span> <span class="req">*</span></label><input type="tel" id="r-phone" inputmode="tel" maxlength="17" placeholder="98xxxxxxxx" autocomplete="tel"></div>
+            <div class="field"><label for="r-age"><span data-i18n="fAge"></span> <span class="req">*</span></label><input type="number" id="r-age" min="18" max="65" inputmode="numeric" placeholder="18 - 65"></div>
+            <details class="full more" id="r-more">
+              <summary data-i18n="moreT"></summary>
+              <div class="fgrid">
+                <div class="field"><label for="r-gender" data-i18n="fGender"></label><select id="r-gender"><option value="" data-i18n="optSelect"></option><option value="M" data-i18n="optMale"></option><option value="F" data-i18n="optFemale"></option></select></div>
+                <div class="field"><label for="r-last" data-i18n="fLast"></label><input type="date" id="r-last"></div>
+                <div class="field"><label for="r-place" data-i18n="fPlace"></label><input type="text" id="r-place" maxlength="80"></div>
+                <div class="field"><label for="r-district" data-i18n="fDistrict"></label><select id="r-district"></select></div>
+                <div class="field full"><label for="r-unit" data-i18n="fUnit"></label><input type="text" id="r-unit" maxlength="80"></div>
+              </div>
+            </details>
+            <label class="consent full"><input type="checkbox" id="r-consent"><span data-i18n="fConsent"></span></label>
+            <div class="full" id="reg-msg" role="alert"></div>
+            <button class="btn primary full big" type="submit" id="reg-submit" data-i18n="btnSubmit"></button>
+          </div>
+        </form>
+
+        <div class="card formcard done" id="reg-done" hidden tabindex="-1">
+          <div class="tickmark" aria-hidden="true"></div>
+          <h2 data-i18n="doneT"></h2>
+          <p style="margin-top:6px" id="done-line"></p>
+          <p class="muted" style="margin-top:6px" data-i18n="doneP"></p>
+          <div class="row" style="margin-top:14px">
+            <a class="btn primary" id="share-site-2" target="_blank" rel="noopener" data-i18n="ctaShare"></a>
+            <button class="btn" type="button" id="reg-again" data-i18n="btnAgain"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap stack">
+    <ol class="steps">
+      <li><h3 data-i18n="step1T"></h3><p data-i18n="step1P"></p></li>
+      <li><h3 data-i18n="step2T"></h3><p data-i18n="step2P"></p></li>
+      <li><h3 data-i18n="step3T"></h3><p data-i18n="step3P"></p></li>
+    </ol>
+    <div class="two">
+      <div class="card">
+        <h2 style="font-size:20px" data-i18n="whoT"></h2>
+        <ul class="checks">
+          <li data-i18n="who1"></li><li data-i18n="who2"></li><li data-i18n="who3"></li><li data-i18n="who4"></li>
+        </ul>
+        <p class="muted small" style="margin-top:10px" data-i18n="whoNote"></p>
+      </div>
+      <div class="card">
+        <h2 style="font-size:20px" data-i18n="compatT"></h2>
+        <div class="tablewrap"><table class="compat"><thead><tr><th data-i18n="compatNeed"></th><th data-i18n="compatFrom"></th></tr></thead><tbody id="compat-body"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:20px" data-i18n="privT"></h2>
+      <p class="muted" style="margin-top:6px;max-width:60em" data-i18n="privP"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── ADMIN ───────────── -->
+<section id="view-admin" class="wrap" hidden>
+  <div class="narrow stack" id="admin-login" style="max-width:440px">
+    <div>
+      <h1 style="font-size:28px" data-i18n="loginT"></h1>
+      <p class="muted" data-i18n="loginSub"></p>
+    </div>
+    <form class="card stack" id="login-form" style="gap:14px" novalidate>
+      <div class="field"><label for="a-email" data-i18n="fEmail"></label><input type="email" id="a-email" autocomplete="username"></div>
+      <div class="field"><label for="a-pass" data-i18n="fPassword"></label><input type="password" id="a-pass" autocomplete="current-password"></div>
+      <div id="login-msg" role="alert"></div>
+      <div class="row"><button class="btn primary" type="submit" id="login-submit" data-i18n="btnLogin"></button><button class="btn" type="button" id="forgot-btn" data-i18n="btnForgot"></button></div>
+    </form>
+  </div>
+
+  <div class="stack" id="admin-denied" hidden>
+    <div class="card stack" style="gap:10px;max-width:680px">
+      <h2 style="font-size:20px" data-i18n="deniedT"></h2>
+      <p data-i18n="deniedP"></p>
+      <pre class="preview" id="denied-uid"></pre>
+      <div class="row"><button class="btn" type="button" id="denied-copy" data-i18n="btnCopyUid"></button><button class="btn" type="button" data-logout data-i18n="btnLogout"></button></div>
+    </div>
+  </div>
+
+  <div class="stack" id="admin-dash" hidden>
+    <div class="row">
+      <h1 style="font-size:26px;margin-right:auto" data-i18n="dashT"></h1>
+      <span class="muted small" id="admin-who"></span>
+      <button class="btn sm" type="button" data-logout data-i18n="btnLogout"></button>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><b id="t-total">0</b><span data-i18n="tTotal"></span></div>
+      <div class="tile"><b id="t-ok" style="color:var(--ok)">0</b><span data-i18n="tOk"></span></div>
+      <div class="tile"><b id="t-wait" style="color:var(--warn)">0</b><span data-i18n="tWait"></span></div>
+      <div class="tile"><b id="t-shown">0</b><span data-i18n="tShown"></span></div>
+    </div>
+
+    <div class="card stack" style="gap:14px">
+      <div>
+        <div class="lbl" style="font-weight:600;font-size:14.5px;margin-bottom:6px" data-i18n="needT"></div>
+        <div class="gfilter" id="gfilter"></div>
+      </div>
+      <div class="tools">
+        <input type="search" id="q" data-i18n-ph="searchPh" aria-label="Search">
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="f-compat"><span data-i18n="fCompat"></span></label>
+          <label class="toggle"><input type="checkbox" id="f-ok"><span data-i18n="fOkOnly"></span></label>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn sm primary" type="button" id="btn-request" data-i18n="btnRequest"></button>
+        <a class="btn sm" href="#register" data-i18n="btnAdd"></a>
+        <button class="btn sm" type="button" id="btn-copy" data-i18n="btnCopyList"></button>
+        <button class="btn sm" type="button" id="btn-xlsx" data-i18n="btnExcel"></button>
+        <button class="btn sm" type="button" id="btn-print" data-i18n="btnPrint"></button>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+</section>
+</main>
+
+<footer><div><span data-i18n="footer"></span></div></footer>
+
+<!-- dialogs -->
+<dialog id="dlg-edit">
+  <form method="dialog" class="stack" style="gap:14px" id="edit-form">
+    <h2 data-i18n="editT"></h2>
+    <div class="fgrid">
+      <div class="field full"><label for="e-name" data-i18n="fName"></label><input type="text" id="e-name" maxlength="80"></div>
+      <div class="field"><label for="e-age" data-i18n="fAge"></label><input type="number" id="e-age" min="18" max="65"></div>
+      <div class="field"><label for="e-blood" data-i18n="fBlood"></label><select id="e-blood"></select></div>
+      <div class="field"><label for="e-gender" data-i18n="fGender"></label><select id="e-gender"><option value="" data-i18n="optSelect"></option><option value="M" data-i18n="optMale"></option><option value="F" data-i18n="optFemale"></option></select></div>
+      <div class="field"><label for="e-last" data-i18n="fLast"></label><input type="date" id="e-last"></div>
+      <div class="field"><label for="e-place" data-i18n="fPlace"></label><input type="text" id="e-place" maxlength="80"></div>
+      <div class="field"><label for="e-unit" data-i18n="fUnit"></label><input type="text" id="e-unit" maxlength="80"></div>
+      <div class="field full"><label for="e-notes" data-i18n="fNotes"></label><textarea id="e-notes" maxlength="300"></textarea></div>
+      <label class="consent full"><input type="checkbox" id="e-available"><span data-i18n="fAvailable"></span></label>
+      <div class="full" id="edit-msg" role="alert"></div>
+    </div>
+    <div class="row"><button class="btn primary" type="submit" value="save" data-i18n="btnSave"></button><button class="btn" type="button" data-close data-i18n="btnCancel"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirm">
+  <div class="stack" style="gap:14px">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="row"><button class="btn danger" type="button" id="confirm-yes"></button><button class="btn" type="button" data-close data-i18n="btnCancel"></button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-request">
+  <div class="stack" style="gap:14px">
+    <h2 data-i18n="reqT"></h2>
+    <div class="fgrid">
+      <div class="field"><label for="q-blood" data-i18n="fBlood"></label><select id="q-blood"></select></div>
+      <div class="field"><label for="q-units" data-i18n="reqUnits"></label><input type="number" id="q-units" min="1" max="20" value="1"></div>
+      <div class="field full"><label for="q-hospital" data-i18n="reqHospital"></label><input type="text" id="q-hospital" maxlength="100"></div>
+      <div class="field"><label for="q-when" data-i18n="reqWhen"></label><input type="text" id="q-when" maxlength="60"></div>
+      <div class="field"><label for="q-contact" data-i18n="reqContact"></label><input type="text" id="q-contact" maxlength="80"></div>
+    </div>
+    <pre class="preview" id="q-preview"></pre>
+    <div class="row">
+      <a class="btn primary" id="q-wa" target="_blank" rel="noopener" data-i18n="btnWaSend"></a>
+      <button class="btn" type="button" id="q-copy" data-i18n="btnCopy"></button>
+      <button class="btn" type="button" id="q-match" data-i18n="btnShowMatch"></button>
+      <button class="btn" type="button" data-close data-i18n="btnClose"></button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<div id="print-area"></div>
+
+<script>
+'use strict';
+/* ════════════════════ text ════════════════════ */
+const CFG = window.REGISTRY_CONFIG;
+const DEMO = !CFG.firebase.apiKey;
+const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+// who can GIVE to a patient of each group
+const DONORS_FOR = {
+  'O-':['O-'], 'O+':['O+','O-'], 'A-':['A-','O-'], 'A+':['A+','A-','O+','O-'],
+  'B-':['B-','O-'], 'B+':['B+','B-','O+','O-'], 'AB-':['AB-','A-','B-','O-'], 'AB+':GROUPS.slice()
+};
+const DISTRICTS = [['Thiruvananthapuram','തിരുവനന്തപുരം'],['Kollam','കൊല്ലം'],['Pathanamthitta','പത്തനംതിട്ട'],['Alappuzha','ആലപ്പുഴ'],['Kottayam','കോട്ടയം'],['Idukki','ഇടുക്കി'],['Ernakulam','എറണാകുളം'],['Thrissur','തൃശ്ശൂർ'],['Palakkad','പാലക്കാട്'],['Malappuram','മലപ്പുറം'],['Kozhikode','കോഴിക്കോട്'],['Wayanad','വയനാട്'],['Kannur','കണ്ണൂർ'],['Kasaragod','കാസർഗോഡ്'],['Other','മറ്റുള്ളവ']];
+
+const T = {
+ml:{
+  brand:`SKSSF ${CFG.unitMl} യൂണിറ്റ്`, brandSub:'രക്തദാതാക്കളുടെ രജിസ്ട്രി',
+  navHome:'ഹോം', navRegister:'രജിസ്റ്റർ', navAdmin:'അഡ്മിൻ',
+  demoBanner:'ഡെമോ മോഡ്: വിവരങ്ങൾ ഈ ഫോണിൽ/ബ്രൗസറിൽ മാത്രം സൂക്ഷിക്കുന്നു. കാണിച്ചിരിക്കുന്നത് മാതൃകാ പേരുകളാണ്.', demoClear:'ഡെമോ വിവരങ്ങൾ മായ്ക്കുക',
+  heroTitle:'രക്തം നൽകാം,<br><span>ജീവൻ രക്ഷിക്കാം</span>',
+  heroSub:`SKSSF ${CFG.unitMl} യൂണിറ്റിന്റെ രക്തദാതാക്കളുടെ പട്ടികയിൽ നിങ്ങളുടെ പേരും ചേർക്കൂ. രക്തം ആവശ്യം വരുമ്പോൾ കൃത്യമായ ആളെ പെട്ടെന്ന് കണ്ടെത്താൻ ഇത് സഹായിക്കും.`,
+  ctaRegister:'ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യൂ', ctaShare:'WhatsApp-ൽ പങ്കിടൂ',
+  step1T:'രജിസ്റ്റർ ചെയ്യുക', step1P:'രക്തഗ്രൂപ്പ്, പേര്, ഫോൺ, പ്രായം എന്നിവ നൽകുക.',
+  step2T:'വിവരങ്ങൾ സുരക്ഷിതം', step2P:'യൂണിറ്റ് അഡ്മിന്മാർക്ക് മാത്രമേ പട്ടിക കാണാൻ കഴിയൂ.',
+  step3T:'ആവശ്യം വരുമ്പോൾ വിളിക്കും', step3P:'നിങ്ങളുടെ ഗ്രൂപ്പ് ആവശ്യമായാൽ അഡ്മിൻ നിങ്ങളെ ബന്ധപ്പെടും.',
+  whoT:'ആർക്കൊക്കെ രക്തം നൽകാം?',
+  who1:'പ്രായം 18 മുതൽ 65 വരെ', who2:'ശരീരഭാരം 45 കിലോയിൽ കൂടുതൽ', who3:'നല്ല ആരോഗ്യം, ഇപ്പോൾ പനിയോ അണുബാധയോ ഇല്ല',
+  who4:'അവസാനം രക്തം നൽകിയിട്ട് പുരുഷന്മാർക്ക് 3 മാസവും സ്ത്രീകൾക്ക് 4 മാസവും കഴിഞ്ഞിരിക്കണം',
+  whoNote:'അന്തിമ തീരുമാനം രക്തബാങ്കിലെ ഡോക്ടറുടേതാണ്.',
+  compatT:'ഏത് ഗ്രൂപ്പിന് ആര് നൽകാം?', compatNeed:'രോഗിയുടെ ഗ്രൂപ്പ്', compatFrom:'നൽകാവുന്ന ദാതാക്കൾ',
+  privT:'നിങ്ങളുടെ വിവരങ്ങൾ', privP:'നിങ്ങൾ നൽകുന്ന പേരും ഫോൺ നമ്പറും ഈ പേജിൽ പരസ്യമായി കാണിക്കില്ല. രക്തം ആവശ്യമുള്ള സമയത്ത് ദാതാവിനെ ബന്ധപ്പെടാൻ വേണ്ടി മാത്രം യൂണിറ്റ് അഡ്മിന്മാർ ഇത് ഉപയോഗിക്കും. പട്ടികയിൽ നിന്ന് പേര് നീക്കണമെങ്കിൽ യൂണിറ്റ് ഭാരവാഹികളെ അറിയിച്ചാൽ മതി.',
+  regTitle:'ഇവിടെ രജിസ്റ്റർ ചെയ്യൂ', regSub:'* ഉള്ളവ നിർബന്ധമായും പൂരിപ്പിക്കുക.',
+  fName:'പൂർണ്ണ നാമം', fPhone:'മൊബൈൽ നമ്പർ', fPhoneHint:'10 അക്ക നമ്പർ (WhatsApp ഉള്ളത് നല്ലത്)', fAge:'പ്രായം', fAgeHint:'18 മുതൽ 65 വരെ',
+  fBlood:'രക്തഗ്രൂപ്പ്', fBloodQ:'നിങ്ങളുടെ രക്തഗ്രൂപ്പ് ഏതാണ്?', moreT:'കൂടുതൽ വിവരങ്ങൾ ചേർക്കുക (നിർബന്ധമില്ല)', tick1:'രണ്ട് മിനിറ്റ് മതി', tick2:'വിവരങ്ങൾ അഡ്മിന്മാർക്ക് മാത്രം കാണാം', tick3:'ആവശ്യം വരുമ്പോൾ മാത്രം വിളിക്കും', fGender:'ലിംഗം', optSelect:'തിരഞ്ഞെടുക്കുക', optMale:'പുരുഷൻ', optFemale:'സ്ത്രീ',
+  fLast:'അവസാനം രക്തം നൽകിയ തീയതി', fLastHint:'ഓർമ്മയില്ലെങ്കിൽ / നൽകിയിട്ടില്ലെങ്കിൽ ഒഴിച്ചിടുക',
+  fPlace:'സ്ഥലം', fDistrict:'ജില്ല', fUnit:'യൂണിറ്റ്',
+  fConsent:'രക്തം ആവശ്യം വരുമ്പോൾ യൂണിറ്റ് അഡ്മിന്മാർ എന്നെ ഫോണിലോ WhatsApp-ലോ ബന്ധപ്പെടുന്നതിന് ഞാൻ സമ്മതിക്കുന്നു.',
+  btnSubmit:'രജിസ്റ്റർ ചെയ്യുക', btnClear:'മായ്ക്കുക', btnAgain:'മറ്റൊരാളെ രജിസ്റ്റർ ചെയ്യുക',
+  doneT:'രജിസ്ട്രേഷൻ പൂർത്തിയായി', doneP:'ജസാകല്ലാഹു ഖൈർ. നിങ്ങളുടെ കൂട്ടുകാരെയും കുടുംബാംഗങ്ങളെയും രജിസ്റ്റർ ചെയ്യിക്കൂ.',
+  doneLine:(n,b)=>`${n} (${b}) പട്ടികയിൽ ചേർത്തു.`,
+  eName:'പേര് നൽകുക.', ePhone:'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.', eAge:'പ്രായം 18-നും 65-നും ഇടയിലായിരിക്കണം.', eBlood:'രക്തഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക.', eLast:'അവസാനം നൽകിയ തീയതി ഭാവിയിലാകരുത്.', eConsent:'ബന്ധപ്പെടാനുള്ള സമ്മതം ടിക്ക് ചെയ്യുക.',
+  eExists:'ഈ നമ്പർ നേരത്തെ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. മാറ്റം വേണമെങ്കിൽ യൂണിറ്റ് അഡ്മിനെ അറിയിക്കുക.',
+  eNet:'സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.', saving:'സേവ് ചെയ്യുന്നു…',
+  loginT:'അഡ്മിൻ ലോഗിൻ', loginSub:'യൂണിറ്റ് ചുമതലപ്പെടുത്തിയവർക്ക് മാത്രം.', loginDemo:'ഡെമോ മോഡ്: ഏത് ഇമെയിലും പാസ്‌വേഡും നൽകി കയറാം.',
+  fEmail:'ഇമെയിൽ', fPassword:'പാസ്‌വേഡ്', btnLogin:'ലോഗിൻ', btnForgot:'പാസ്‌വേഡ് മറന്നോ?', btnLogout:'ലോഗൗട്ട്',
+  eLogin:'ഇമെയിലോ പാസ്‌വേഡോ തെറ്റാണ്.', eLoginEmpty:'ഇമെയിലും പാസ്‌വേഡും നൽകുക.', eForgot:'ആദ്യം ഇമെയിൽ നൽകുക.', forgotSent:'പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ഇമെയിലിൽ അയച്ചു.',
+  deniedT:'ഈ അക്കൗണ്ടിന് അഡ്മിൻ അനുമതിയില്ല', deniedP:'Firebase-ലെ admins പട്ടികയിൽ താഴെയുള്ള UID ചേർത്താൽ പട്ടിക കാണാം (SETUP.md നോക്കുക).', btnCopyUid:'UID കോപ്പി ചെയ്യുക',
+  dashT:'ദാതാക്കളുടെ പട്ടിക', tTotal:'ആകെ ദാതാക്കൾ', tOk:'ഇപ്പോൾ നൽകാൻ കഴിയുന്നവർ', tWait:'ഇടവേളയിലുള്ളവർ', tShown:'ഇപ്പോൾ കാണിക്കുന്നത്',
+  needT:'ആവശ്യമുള്ള രക്തഗ്രൂപ്പ്', all:'എല്ലാം', searchPh:'പേര്, സ്ഥലം, ഫോൺ തിരയുക', fCompat:'യോജിക്കുന്ന മറ്റ് ഗ്രൂപ്പുകളും', fOkOnly:'ഇപ്പോൾ നൽകാവുന്നവർ മാത്രം',
+  btnRequest:'അടിയന്തര അഭ്യർത്ഥന തയ്യാറാക്കുക', btnAdd:'ദാതാവിനെ ചേർക്കുക', btnCopyList:'പട്ടിക കോപ്പി', btnExcel:'Excel', btnPrint:'പ്രിന്റ് / PDF',
+  stOk:'നൽകാം', stWait:d=>`${d} ദിവസം കഴിഞ്ഞ്`, stOff:'ലഭ്യമല്ല',
+  yrs:'വയസ്സ്', last:'അവസാനം നൽകിയത്', never:'രേഖയില്ല',
+  aCall:'വിളിക്കുക', aWa:'WhatsApp', aShare:'പങ്കിടുക', aDonated:'ഇന്ന് നൽകി', aEdit:'തിരുത്തുക', aDelete:'നീക്കുക',
+  emptyNone:'ഇതുവരെ ആരും രജിസ്റ്റർ ചെയ്തിട്ടില്ല.', emptyFilter:'ഈ തിരച്ചിലിന് യോജിക്കുന്ന ദാതാക്കളില്ല. ഫിൽട്ടർ മാറ്റി നോക്കുക.',
+  editT:'വിവരങ്ങൾ തിരുത്തുക', fNotes:'കുറിപ്പ് (അഡ്മിന് മാത്രം)', fAvailable:'രക്തം നൽകാൻ ലഭ്യമാണ്', btnSave:'സേവ്', btnCancel:'റദ്ദാക്കുക', btnClose:'അടയ്ക്കുക',
+  delT:'ദാതാവിനെ നീക്കണോ?', delP:n=>`${n} എന്നയാളെ പട്ടികയിൽ നിന്ന് സ്ഥിരമായി നീക്കും.`, delYes:'നീക്കുക',
+  donT:'ഇന്ന് രക്തം നൽകിയതായി രേഖപ്പെടുത്തണോ?', donP:n=>`${n}: അവസാനം നൽകിയ തീയതി ഇന്നത്തേതാക്കും.`, donYes:'രേഖപ്പെടുത്തുക',
+  clearT:'ഡെമോ വിവരങ്ങൾ മായ്ക്കണോ?', clearP:'ഈ ബ്രൗസറിലെ എല്ലാ ഡെമോ രജിസ്ട്രേഷനുകളും നീക്കും.', clearYes:'മായ്ക്കുക',
+  saved:'സേവ് ചെയ്തു', removed:'നീക്കി', copied:'കോപ്പി ചെയ്തു', copyFail:'കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല', exportFail:'ഡൗൺലോഡ് ഇവിടെ ലഭ്യമല്ല. ഹോസ്റ്റ് ചെയ്ത സൈറ്റിൽ പ്രവർത്തിക്കും.',
+  reqT:'അടിയന്തര രക്ത അഭ്യർത്ഥന', reqUnits:'യൂണിറ്റ് എണ്ണം', reqHospital:'ആശുപത്രി', reqWhen:'എപ്പോൾ വേണം', reqContact:'ബന്ധപ്പെടേണ്ട ആൾ / നമ്പർ',
+  btnWaSend:'WhatsApp-ൽ അയക്കുക', btnCopy:'കോപ്പി', btnShowMatch:'യോജിക്കുന്ന ദാതാക്കളെ കാണിക്കുക',
+  reqMsg:o=>`🩸 *അടിയന്തര രക്ത ആവശ്യം*\n\nരക്തഗ്രൂപ്പ്: *${o.blood}*\nയൂണിറ്റ്: ${o.units}`+(o.hospital?`\nആശുപത്രി: ${o.hospital}`:'')+(o.when?`\nസമയം: ${o.when}`:'')+(o.contact?`\nബന്ധപ്പെടുക: ${o.contact}`:'')+`\n\nനൽകാവുന്ന ഗ്രൂപ്പുകൾ: ${DONORS_FOR[o.blood].join(', ')}\n\nSKSSF ${CFG.unitMl} യൂണിറ്റ്`,
+  shareSite:u=>`🩸 SKSSF ${CFG.unitMl} യൂണിറ്റ് രക്തദാതാക്കളുടെ രജിസ്ട്രി\n\nനിങ്ങളുടെ രക്തഗ്രൂപ്പ് രജിസ്റ്റർ ചെയ്യൂ. ആവശ്യം വരുമ്പോൾ ഒരു ജീവൻ രക്ഷിക്കാൻ നിങ്ങൾക്ക് കഴിഞ്ഞേക്കാം.\n\n${u}`,
+  donorCard:d=>`🩸 *രക്തദാതാവ്*\nപേര്: ${d.name}\nഗ്രൂപ്പ്: *${d.blood}*\nഫോൺ: ${d.phone}`+(d.place?`\nസ്ഥലം: ${d.place}`:'')+`\n\nSKSSF ${CFG.unitMl} യൂണിറ്റ്`,
+  greet:d=>`അസ്സലാമു അലൈക്കും ${d.name}, SKSSF ${CFG.unitMl} യൂണിറ്റിൽ നിന്നാണ്. ${d.blood} രക്തം ആവശ്യമുണ്ട്. നൽകാൻ കഴിയുമോ?`,
+  colName:'പേര്', colGroup:'ഗ്രൂപ്പ്', colAge:'പ്രായം', colPhone:'ഫോൺ', colPlace:'സ്ഥലം', colDistrict:'ജില്ല', colUnit:'യൂണിറ്റ്', colLast:'അവസാനം നൽകിയത്', colStatus:'സ്ഥിതി', colGender:'ലിംഗം', colNotes:'കുറിപ്പ്', colReg:'രജിസ്റ്റർ ചെയ്തത്',
+  footer:`SKSSF ${CFG.unitMl} യൂണിറ്റ് · വിജ്ഞാനം, വിനയം, സേവനം`,
+  langBtn:'English'
+},
+en:{
+  brand:`SKSSF ${CFG.unitEn} Unit`, brandSub:'Blood donor registry',
+  navHome:'Home', navRegister:'Register', navAdmin:'Admin',
+  demoBanner:'Demo mode: data stays only in this browser. The names shown are samples.', demoClear:'Clear demo data',
+  heroTitle:'Give blood,<br><span>save a life</span>',
+  heroSub:`Add your name to the SKSSF ${CFG.unitEn} unit donor list. When someone needs blood, we can find the right person quickly.`,
+  ctaRegister:'Register now', ctaShare:'Share on WhatsApp',
+  step1T:'Register', step1P:'Give your blood group, name, phone and age.',
+  step2T:'Your details stay private', step2P:'Only unit admins can see the list.',
+  step3T:'We call when needed', step3P:'If your group is needed, an admin will contact you.',
+  whoT:'Who can donate?',
+  who1:'Age 18 to 65', who2:'Weight above 45 kg', who3:'In good health, with no fever or infection now',
+  who4:'At least 3 months since the last donation for men, 4 months for women',
+  whoNote:'The blood bank doctor makes the final decision.',
+  compatT:'Who can give to whom?', compatNeed:'Patient group', compatFrom:'Can receive from',
+  privT:'Your details', privP:'Your name and phone number are never shown publicly on this page. Unit admins use them only to contact a donor when blood is needed. To have your name removed, tell the unit office bearers.',
+  regTitle:'Register here', regSub:'Fields marked * are required.',
+  fName:'Full name', fPhone:'Mobile number', fPhoneHint:'10 digits (a WhatsApp number is best)', fAge:'Age', fAgeHint:'18 to 65',
+  fBlood:'Blood group', fBloodQ:'What is your blood group?', moreT:'Add more details (optional)', tick1:'Takes two minutes', tick2:'Only admins can see your details', tick3:'We call only when blood is needed', fGender:'Gender', optSelect:'Select', optMale:'Male', optFemale:'Female',
+  fLast:'Last donation date', fLastHint:'Leave empty if never donated or not sure',
+  fPlace:'Place', fDistrict:'District', fUnit:'Unit',
+  fConsent:'I agree that unit admins may contact me by phone or WhatsApp when blood is needed.',
+  btnSubmit:'Register', btnClear:'Clear', btnAgain:'Register another person',
+  doneT:'Registration complete', doneP:'JazakAllah khair. Ask your friends and family to register too.',
+  doneLine:(n,b)=>`${n} (${b}) was added to the list.`,
+  eName:'Enter the name.', ePhone:'Enter a valid 10-digit mobile number.', eAge:'Age must be between 18 and 65.', eBlood:'Choose a blood group.', eLast:'The last donation date cannot be in the future.', eConsent:'Tick the consent box.',
+  eExists:'This number is already registered. Ask a unit admin to change the details.',
+  eNet:'Could not save. Check your internet connection and try again.', saving:'Saving…',
+  loginT:'Admin login', loginSub:'Only for people authorised by the unit.', loginDemo:'Demo mode: any email and password will sign in.',
+  fEmail:'Email', fPassword:'Password', btnLogin:'Sign in', btnForgot:'Forgot password?', btnLogout:'Sign out',
+  eLogin:'Wrong email or password.', eLoginEmpty:'Enter email and password.', eForgot:'Enter the email first.', forgotSent:'A password reset link was sent to that email.',
+  deniedT:'This account is not an admin', deniedP:'Add the UID below to the admins list in Firebase to see the donor list (see SETUP.md).', btnCopyUid:'Copy UID',
+  dashT:'Donor list', tTotal:'Total donors', tOk:'Can donate now', tWait:'In waiting period', tShown:'Showing now',
+  needT:'Blood group needed', all:'All', searchPh:'Search name, place, phone', fCompat:'Include compatible groups', fOkOnly:'Only those who can donate now',
+  btnRequest:'Prepare urgent request', btnAdd:'Add donor', btnCopyList:'Copy list', btnExcel:'Excel', btnPrint:'Print / PDF',
+  stOk:'Can donate', stWait:d=>`In ${d} days`, stOff:'Not available',
+  yrs:'yrs', last:'Last donated', never:'no record',
+  aCall:'Call', aWa:'WhatsApp', aShare:'Share', aDonated:'Donated today', aEdit:'Edit', aDelete:'Remove',
+  emptyNone:'Nobody has registered yet.', emptyFilter:'No donors match. Try changing the filters.',
+  editT:'Edit details', fNotes:'Note (admins only)', fAvailable:'Available to donate', btnSave:'Save', btnCancel:'Cancel', btnClose:'Close',
+  delT:'Remove this donor?', delP:n=>`${n} will be permanently removed from the list.`, delYes:'Remove',
+  donT:'Record a donation today?', donP:n=>`${n}: the last donation date will be set to today.`, donYes:'Record',
+  clearT:'Clear demo data?', clearP:'All demo registrations in this browser will be removed.', clearYes:'Clear',
+  saved:'Saved', removed:'Removed', copied:'Copied', copyFail:'Could not copy', exportFail:'Downloads are not available here. They work on the hosted site.',
+  reqT:'Urgent blood request', reqUnits:'Units', reqHospital:'Hospital', reqWhen:'Needed by', reqContact:'Contact person / number',
+  btnWaSend:'Send on WhatsApp', btnCopy:'Copy', btnShowMatch:'Show matching donors',
+  reqMsg:o=>`🩸 *Urgent blood needed*\n\nBlood group: *${o.blood}*\nUnits: ${o.units}`+(o.hospital?`\nHospital: ${o.hospital}`:'')+(o.when?`\nNeeded by: ${o.when}`:'')+(o.contact?`\nContact: ${o.contact}`:'')+`\n\nDonor groups accepted: ${DONORS_FOR[o.blood].join(', ')}\n\nSKSSF ${CFG.unitEn} Unit`,
+  shareSite:u=>`🩸 SKSSF ${CFG.unitEn} Unit blood donor registry\n\nRegister your blood group. You may save a life when the need comes.\n\n${u}`,
+  donorCard:d=>`🩸 *Blood donor*\nName: ${d.name}\nGroup: *${d.blood}*\nPhone: ${d.phone}`+(d.place?`\nPlace: ${d.place}`:'')+`\n\nSKSSF ${CFG.unitEn} Unit`,
+  greet:d=>`Assalamu alaikum ${d.name}, this is SKSSF ${CFG.unitEn} unit. ${d.blood} blood is needed. Can you donate?`,
+  colName:'Name', colGroup:'Group', colAge:'Age', colPhone:'Phone', colPlace:'Place', colDistrict:'District', colUnit:'Unit', colLast:'Last donated', colStatus:'Status', colGender:'Gender', colNotes:'Note', colReg:'Registered',
+  footer:`SKSSF ${CFG.unitEn} Unit · Knowledge, humility, service`,
+  langBtn:'മലയാളം'
+}};
+
+let lang = 'ml';
+try { lang = localStorage.getItem('kbr-lang') || 'ml'; } catch (e) {}
+if (!T[lang]) lang = 'ml';
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ════════════════════ data stores ════════════════════ */
+const listeners = { auth: () => {}, data: () => {} };
+
+function demoStore() {
+  const KEY = 'kbr-demo-donors';
+  let mem = null, user = null;
+  const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const sample = () => {
+    const rows = [
+      ['മാതൃക: അബ്ദുൽ റഹ്മാൻ', 28, 'M', '9000000001', 'O+', 'കോതപറമ്പ്', ''],
+      ['മാതൃക: മുഹമ്മദ് സ്വാലിഹ്', 34, 'M', '9000000002', 'B+', 'കൊടുങ്ങല്ലൂർ', day(40)],
+      ['മാതൃക: ഫാത്തിമ', 26, 'F', '9000000003', 'A+', 'കോതപറമ്പ്', day(200)],
+      ['മാതൃക: അൻവർ', 41, 'M', '9000000004', 'O-', 'എറിയാട്', day(130)],
+      ['മാതൃക: ഷമീർ', 23, 'M', '9000000005', 'AB+', 'മേത്തല', ''],
+      ['മാതൃക: ഹാരിസ്', 30, 'M', '9000000006', 'B-', 'കോതപറമ്പ്', day(10)],
+      ['മാതൃക: നൗഫൽ', 37, 'M', '9000000007', 'A-', 'അഴീക്കോട്', '']
+    ];
+    const o = {};
+    rows.forEach((r, i) => o[r[3]] = { name: r[0], age: r[1], gender: r[2], phone: r[3], blood: r[4], place: r[5], district: 'Thrissur', unit: CFG.unitMl, lastDonation: r[6], available: i !== 6, createdAt: Date.now() - i * 864e5 });
+    return o;
+  };
+  const load = () => {
+    if (mem) return mem;
+    try { const s = localStorage.getItem(KEY); mem = s ? JSON.parse(s) : sample(); } catch (e) { mem = sample(); }
+    return mem;
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} if (user) listeners.data(mem); };
+  return {
+    async ready() { listeners.auth(null); },
+    async register(d) { load(); if (mem[d.phone] && !user) throw Object.assign(new Error('exists'), { code: 'exists' }); mem[d.phone] = { ...d, createdAt: Date.now() }; save(); },
+    async update(phone, patch) { load(); Object.assign(mem[phone], patch); save(); },
+    async remove(phone) { load(); delete mem[phone]; save(); },
+    async login(email) { user = { email, uid: 'demo', isAdmin: true }; listeners.auth(user); listeners.data(load()); },
+    async logout() { user = null; listeners.auth(null); },
+    async reset() {},
+    clear() { mem = {}; save(); }
+  };
+}
+
+function firebaseStore() {
+  const V = 'https://www.gstatic.com/firebasejs/10.12.0/';
+  let db, auth, D, A, unsub = null;
+  const boot = (async () => {
+    const [appM, dbM, authM] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-database.js'), import(V + 'firebase-auth.js')]);
+    D = dbM; A = authM;
+    const app = appM.initializeApp(CFG.firebase);
+    db = D.getDatabase(app); auth = A.getAuth(app);
+    A.onAuthStateChanged(auth, async user => {
+      if (unsub) { unsub(); unsub = null; }
+      if (!user) { listeners.auth(null); return; }
+      let isAdmin = false;
+      try { isAdmin = (await D.get(D.ref(db, 'admins/' + user.uid))).val() === true; } catch (e) {}
+      listeners.auth({ email: user.email, uid: user.uid, isAdmin });
+      if (isAdmin) unsub = D.onValue(D.ref(db, 'donors'), s => listeners.data(s.val() || {}), e => toast(e.message));
+    });
+  })();
+  const denied = e => /permission/i.test(String(e && (e.code || e.message)));
+  return {
+    ready: () => boot,
+    async register(d) {
+      await boot;
+      try { await D.set(D.ref(db, 'donors/' + d.phone), { ...d, createdAt: D.serverTimestamp() }); }
+      catch (e) { if (denied(e)) throw Object.assign(new Error('exists'), { code: 'exists' }); throw e; }
+    },
+    async update(phone, patch) { await boot; await D.update(D.ref(db, 'donors/' + phone), patch); },
+    async remove(phone) { await boot; await D.remove(D.ref(db, 'donors/' + phone)); },
+    async login(email, pass) { await boot; await A.signInWithEmailAndPassword(auth, email, pass); },
+    async logout() { await boot; await A.signOut(auth); },
+    async reset(email) { await boot; await A.sendPasswordResetEmail(auth, email); }
+  };
+}
+const store = DEMO ? demoStore() : firebaseStore();
+
+/* ════════════════════ helpers ════════════════════ */
+let donors = [], me = null;
+const filt = { group: '', compat: false, okOnly: false, q: '' };
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}-${m}-${y}`; };
+
+// 'ok' | 'wait' (with days left) | 'off'. Gap: 90 days for men, 120 for women.
+function statusOf(d) {
+  if (d.available === false) return { s: 'off' };
+  if (!d.lastDonation) return { s: 'ok' };
+  const days = Math.floor((Date.parse(today()) - Date.parse(d.lastDonation)) / 864e5);
+  const gap = d.gender === 'F' ? 120 : 90;
+  return days >= gap ? { s: 'ok' } : { s: 'wait', left: gap - days };
+}
+const statusText = d => { const st = statusOf(d); return st.s === 'ok' ? t('stOk') : st.s === 'off' ? t('stOff') : t('stWait', st.left); };
+function cleanPhone(v) {
+  let p = String(v).replace(/\D/g, '');
+  if (p.length === 12 && p.startsWith('91')) p = p.slice(2);
+  if (p.length === 11 && p.startsWith('0')) p = p.slice(1);
+  return /^[6-9]\d{9}$/.test(p) ? p : '';
+}
+const siteUrl = () => CFG.siteUrl || location.href.split('#')[0];
+const wa = text => 'https://wa.me/?text=' + encodeURIComponent(text);
+
+let toastTimer;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 2600); }
+function setMsg(id, text, kind) { $(id).innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch (e) { toast(t('copyFail')); } }
+function confirmBox(title, text, yes) {
+  return new Promise(res => {
+    const d = $('dlg-confirm'); $('confirm-title').textContent = title; $('confirm-text').textContent = text; $('confirm-yes').textContent = yes;
+    let ans = false;
+    $('confirm-yes').onclick = () => { ans = true; d.close(); };
+    d.onclose = () => res(ans);
+    d.showModal();
+  });
+}
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+/* ════════════════════ language + static UI ════════════════════ */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  $('lang-btn').textContent = t('langBtn');
+  $('compat-body').innerHTML = GROUPS.map(g => `<tr><td><span class="bg">${g}</span></td><td>${DONORS_FOR[g].join(', ')}</td></tr>`).join('');
+  const dsel = $('r-district'), cur = dsel.value || CFG.defaultDistrict;
+  dsel.innerHTML = DISTRICTS.map(([en, ml]) => `<option value="${en}">${lang === 'ml' ? ml : en}</option>`).join('');
+  dsel.value = cur;
+  const share = wa(t('shareSite', siteUrl()));
+  $('share-site').href = share; $('share-site-2').href = share;
+  $('admin-login').querySelector('p').textContent = t('loginSub') + (DEMO ? ' ' + t('loginDemo') : '');
+  renderAdmin(); updateRequest();
+}
+$('lang-btn').addEventListener('click', () => { lang = lang === 'ml' ? 'en' : 'ml'; try { localStorage.setItem('kbr-lang', lang); } catch (e) {} applyLang(); });
+
+$('r-blood').innerHTML = GROUPS.map(g => `<label><input type="radio" name="r-blood" value="${g}"><span>${g}</span></label>`).join('');
+['e-blood', 'q-blood'].forEach(id => $(id).innerHTML = GROUPS.map(g => `<option>${g}</option>`).join(''));
+$('r-unit').value = CFG.unitMl;
+$('r-last').max = today(); $('e-last').max = today();
+$('demo-banner').hidden = !DEMO;
+
+/* ════════════════════ routing ════════════════════ */
+function route() {
+  const h = location.hash.slice(1), v = h === 'admin' ? 'admin' : 'home';
+  ['home', 'admin'].forEach(n => { $('view-' + n).hidden = n !== v; });
+  document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (h === 'register') { $('reg-done').hidden = true; $('reg-form').hidden = false; $('register').scrollIntoView(); }
+  else window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+/* ════════════════════ register ════════════════════ */
+$('reg-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('r-name').value.trim().replace(/\s+/g, ' ');
+  const phone = cleanPhone($('r-phone').value);
+  const age = Number($('r-age').value);
+  const blood = (document.querySelector('input[name="r-blood"]:checked') || {}).value;
+  const last = $('r-last').value;
+  const bad = (id, key) => { setMsg('reg-msg', t(key)); const el = $(id), d = el.closest('details'); if (d) d.open = true; (el.querySelector('input') || el).focus(); };
+  if (name.length < 2) return bad('r-name', 'eName');
+  if (!phone) return bad('r-phone', 'ePhone');
+  if (!Number.isInteger(age) || age < 18 || age > 65) return bad('r-age', 'eAge');
+  if (!blood) return bad('r-blood', 'eBlood');
+  if (last && last > today()) return bad('r-last', 'eLast');
+  if (!$('r-consent').checked) return bad('r-consent', 'eConsent');
+  if (me && me.isAdmin && donors.some(d => d.phone === phone)) return bad('r-phone', 'eExists');
+  const entry = { name, age, gender: $('r-gender').value, phone, blood, place: $('r-place').value.trim(), district: $('r-district').value, unit: $('r-unit').value.trim(), lastDonation: last, available: true };
+  const btn = $('reg-submit'); btn.disabled = true; btn.textContent = t('saving'); setMsg('reg-msg', '');
+  try {
+    await store.register(entry);
+    $('reg-form').reset(); resetRegDefaults();
+    $('reg-form').hidden = true; $('reg-done').hidden = false;
+    $('done-line').textContent = t('doneLine', name, blood);
+    $('r-more').open = false; $('register').scrollIntoView(); $('reg-done').focus({ preventScroll: true });
+  } catch (err) {
+    setMsg('reg-msg', err.code === 'exists' ? t('eExists') : t('eNet'));
+  }
+  btn.disabled = false; btn.textContent = t('btnSubmit');
+});
+function resetRegDefaults() { $('r-unit').value = CFG.unitMl; $('r-district').value = CFG.defaultDistrict; }
+$('reg-form').addEventListener('reset', () => setTimeout(() => { resetRegDefaults(); setMsg('reg-msg', ''); }));
+$('reg-form').addEventListener('input', () => setMsg('reg-msg', ''));
+$('reg-again').addEventListener('click', () => { $('reg-done').hidden = true; $('reg-form').hidden = false; $('register').scrollIntoView(); });
+
+/* ════════════════════ admin: auth ════════════════════ */
+listeners.auth = user => {
+  me = user;
+  if (!user || !user.isAdmin) { donors = []; $('list').innerHTML = ''; }
+  $('admin-login').hidden = !!user;
+  $('admin-denied').hidden = !(user && !user.isAdmin);
+  $('admin-dash').hidden = !(user && user.isAdmin);
+  if (user) { $('admin-who').textContent = user.email || ''; $('denied-uid').textContent = user.uid; }
+  renderAdmin();
+};
+listeners.data = obj => { donors = Object.values(obj || {}); renderAdmin(); };
+
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('a-email').value.trim(), pass = $('a-pass').value;
+  if (!email || !pass) return setMsg('login-msg', t('eLoginEmpty'));
+  const btn = $('login-submit'); btn.disabled = true; setMsg('login-msg', '');
+  try { await store.login(email, pass); $('a-pass').value = ''; }
+  catch (err) { setMsg('login-msg', /network/i.test(err.code || '') ? t('eNet') : t('eLogin')); }
+  btn.disabled = false;
+});
+$('forgot-btn').addEventListener('click', async () => {
+  const email = $('a-email').value.trim();
+  if (!email) return setMsg('login-msg', t('eForgot'));
+  try { await store.reset(email); } catch (e) {}
+  setMsg('login-msg', t('forgotSent'), 'ok');
+});
+document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => store.logout()));
+$('denied-copy').addEventListener('click', () => copy($('denied-uid').textContent));
+$('demo-clear').addEventListener('click', async () => { if (await confirmBox(t('clearT'), t('clearP'), t('clearYes'))) { store.clear(); donors = []; renderAdmin(); toast(t('removed')); } });
+
+/* ════════════════════ admin: list ════════════════════ */
+function visible() {
+  const q = filt.q.trim().toLowerCase();
+  const groups = !filt.group ? null : filt.compat ? DONORS_FOR[filt.group] : [filt.group];
+  const order = { ok: 0, wait: 1, off: 2 };
+  return donors
+    .filter(d => (!groups || groups.includes(d.blood)) && (!filt.okOnly || statusOf(d).s === 'ok') &&
+      (!q || [d.name, d.place, d.phone, d.unit, d.blood].some(v => String(v || '').toLowerCase().includes(q))))
+    .sort((a, b) => {
+      const sa = statusOf(a), sb = statusOf(b);
+      if (sa.s !== sb.s) return order[sa.s] - order[sb.s];
+      if (filt.group && (a.blood === filt.group) !== (b.blood === filt.group)) return a.blood === filt.group ? -1 : 1;
+      return (sa.left || 0) - (sb.left || 0) || String(a.name).localeCompare(String(b.name));
+    });
+}
+function renderAdmin() {
+  if (!me || !me.isAdmin) return;
+  const counts = {}; GROUPS.forEach(g => counts[g] = 0);
+  let ok = 0, wait = 0;
+  donors.forEach(d => { if (d.blood in counts) counts[d.blood]++; const s = statusOf(d).s; if (s === 'ok') ok++; else if (s === 'wait') wait++; });
+  const rows = visible();
+  $('t-total').textContent = donors.length; $('t-ok').textContent = ok; $('t-wait').textContent = wait; $('t-shown').textContent = rows.length;
+  $('gfilter').innerHTML = `<button type="button" data-g="" aria-pressed="${!filt.group}"><b>${esc(t('all'))}</b><small>${donors.length}</small></button>` +
+    GROUPS.map(g => `<button type="button" data-g="${g}" aria-pressed="${filt.group === g}"><b>${g}</b><small>${counts[g]}</small></button>`).join('');
+  $('f-compat').checked = filt.compat; $('f-ok').checked = filt.okOnly;
+  if (!rows.length) { $('list').innerHTML = `<div class="empty">${esc(t(donors.length ? 'emptyFilter' : 'emptyNone'))}</div>`; return; }
+  $('list').innerHTML = rows.map(d => {
+    const st = statusOf(d);
+    const meta = [d.age ? `${d.age} ${t('yrs')}` : '', d.place, d.unit && d.unit !== CFG.unitMl ? d.unit : '', `${t('last')}: ${d.lastDonation ? fmtDate(d.lastDonation) : t('never')}`].filter(Boolean).map(esc).join(' · ');
+    return `<article class="donor" data-phone="${esc(d.phone)}">
+      <span class="bg lg">${esc(d.blood)}</span>
+      <div class="who"><b>${esc(d.name)}</b><div class="meta">${esc(d.phone)} · ${meta}</div></div>
+      <span class="pill ${st.s}">${esc(statusText(d))}</span>
+      ${d.notes ? `<div class="note">${esc(d.notes)}</div>` : ''}
+      <div class="acts">
+        <a class="btn sm primary" href="tel:+91${esc(d.phone)}">${esc(t('aCall'))} ${esc(d.phone)}</a>
+        <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${esc(d.phone)}?text=${encodeURIComponent(t('greet', d))}">${esc(t('aWa'))}</a>
+        <a class="btn sm" target="_blank" rel="noopener" href="${wa(t('donorCard', d))}">${esc(t('aShare'))}</a>
+        <button class="btn sm" type="button" data-act="donated">${esc(t('aDonated'))}</button>
+        <button class="btn sm" type="button" data-act="edit">${esc(t('aEdit'))}</button>
+        <button class="btn sm danger" type="button" data-act="delete">${esc(t('aDelete'))}</button>
+      </div></article>`;
+  }).join('');
+}
+$('gfilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filt.group = b.dataset.g; renderAdmin(); } });
+$('f-compat').addEventListener('change', e => { filt.compat = e.target.checked; renderAdmin(); });
+$('f-ok').addEventListener('change', e => { filt.okOnly = e.target.checked; renderAdmin(); });
+$('q').addEventListener('input', e => { filt.q = e.target.value; renderAdmin(); });
+
+let editing = null;
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const d = donors.find(x => x.phone === b.closest('.donor').dataset.phone); if (!d) return;
+  try {
+    if (b.dataset.act === 'delete') {
+      if (await confirmBox(t('delT'), t('delP', d.name), t('delYes'))) { await store.remove(d.phone); toast(t('removed')); }
+    } else if (b.dataset.act === 'donated') {
+      if (await confirmBox(t('donT'), t('donP', d.name), t('donYes'))) { await store.update(d.phone, { lastDonation: today() }); toast(t('saved')); }
+    } else {
+      editing = d.phone;
+      $('e-name').value = d.name || ''; $('e-age').value = d.age || ''; $('e-blood').value = d.blood; $('e-gender').value = d.gender || '';
+      $('e-last').value = d.lastDonation || ''; $('e-place').value = d.place || ''; $('e-unit').value = d.unit || ''; $('e-notes').value = d.notes || '';
+      $('e-available').checked = d.available !== false; setMsg('edit-msg', '');
+      $('dlg-edit').showModal();
+    }
+  } catch (err) { toast(t('eNet')); }
+});
+$('edit-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('e-name').value.trim(), age = Number($('e-age').value), last = $('e-last').value;
+  if (name.length < 2) return setMsg('edit-msg', t('eName'));
+  if (!Number.isInteger(age) || age < 18 || age > 65) return setMsg('edit-msg', t('eAge'));
+  if (last && last > today()) return setMsg('edit-msg', t('eLast'));
+  try {
+    await store.update(editing, { name, age, blood: $('e-blood').value, gender: $('e-gender').value, lastDonation: last, place: $('e-place').value.trim(), unit: $('e-unit').value.trim(), notes: $('e-notes').value.trim(), available: $('e-available').checked });
+    $('dlg-edit').close(); toast(t('saved'));
+  } catch (err) { setMsg('edit-msg', t('eNet')); }
+});
+
+/* ════════════════════ admin: export ════════════════════ */
+const exportRows = () => visible().map((d, i) => ({ '#': i + 1, [t('colName')]: d.name, [t('colGroup')]: d.blood, [t('colAge')]: d.age, [t('colGender')]: d.gender || '', [t('colPhone')]: d.phone, [t('colPlace')]: d.place || '', [t('colDistrict')]: d.district || '', [t('colUnit')]: d.unit || '', [t('colLast')]: fmtDate(d.lastDonation), [t('colStatus')]: statusText(d), [t('colNotes')]: d.notes || '', [t('colReg')]: d.createdAt ? fmtDate(new Date(d.createdAt).toISOString().slice(0, 10)) : '' }));
+const listTitle = () => `${t('brand')} · ${t('dashT')}${filt.group ? ' · ' + filt.group : ''} · ${fmtDate(today())}`;
+
+$('btn-copy').addEventListener('click', () => copy(listTitle() + '\n\n' + visible().map((d, i) => `${i + 1}. ${d.name} | ${d.blood} | ${d.phone}${d.place ? ' | ' + d.place : ''} | ${statusText(d)}`).join('\n')));
+$('btn-xlsx').addEventListener('click', async () => {
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const ws = XLSX.utils.json_to_sheet(exportRows()), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Donors');
+    XLSX.writeFile(wb, `blood-donors-${today()}.xlsx`);
+  } catch (e) { toast(t('exportFail')); }
+});
+$('btn-print').addEventListener('click', () => {
+  const cols = ['#', t('colName'), t('colGroup'), t('colAge'), t('colPhone'), t('colPlace'), t('colLast'), t('colStatus')];
+  const rows = exportRows();
+  $('print-area').innerHTML = `<h1>${esc(listTitle())}</h1><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  try { window.print(); } catch (e) { toast(t('exportFail')); }
+});
+
+/* ════════════════════ admin: urgent request ════════════════════ */
+function updateRequest() {
+  const o = { blood: $('q-blood').value || 'O+', units: $('q-units').value || 1, hospital: $('q-hospital').value.trim(), when: $('q-when').value.trim(), contact: $('q-contact').value.trim() };
+  const msg = t('reqMsg', o);
+  $('q-preview').textContent = msg; $('q-wa').href = wa(msg);
+}
+$('btn-request').addEventListener('click', () => { if (filt.group) $('q-blood').value = filt.group; updateRequest(); $('dlg-request').showModal(); });
+$('dlg-request').addEventListener('input', updateRequest);
+$('q-copy').addEventListener('click', () => copy($('q-preview').textContent));
+$('q-match').addEventListener('click', () => { filt.group = $('q-blood').value; filt.compat = true; filt.okOnly = true; $('dlg-request').close(); renderAdmin(); $('gfilter').scrollIntoView({ block: 'start' }); });
+
+/* ════════════════════ start ════════════════════ */
+applyLang(); route();
+store.ready().catch(() => toast(t('eNet')));
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
