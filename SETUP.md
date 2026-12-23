@@ -68,8 +68,8 @@ window.REGISTRY_CONFIG = {
 1. <https://github.com> → **New repository** → പേര് ഉദാ: `blood` → **Public** → Create.
 2. **Add file → Upload files** → `index.html` upload ചെയ്ത് Commit.
 3. **Settings → Pages → Branch: `main` / root → Save.**
-4. ഒന്ന് രണ്ട് മിനിറ്റിനുള്ളിൽ ലിങ്ക് തയ്യാറാകും: `https://<username>.github.io/blood/`
-5. Firebase console → **Authentication → Settings → Authorized domains → Add domain** → `<username>.github.io` ചേർക്കുക.
+4. ഒന്ന് രണ്ട് മിനിറ്റിനുള്ളിൽ ലിങ്ക് തയ്യാറാകും: `https://skssf-kothaparambu.github.io/kothaparambu-blood/`
+5. Firebase console → **Authentication → Settings → Authorized domains → Add domain** → `skssf-kothaparambu.github.io` ചേർക്കുക.
 6. ഈ ലിങ്ക് `siteUrl`-ൽ ചേർത്ത് `index.html` വീണ്ടും upload ചെയ്യുക (WhatsApp share സന്ദേശത്തിൽ ഈ ലിങ്ക് പോകും).
 
 ## പരിശോധന
@@ -98,6 +98,6 @@ window.REGISTRY_CONFIG = {
 1. Create a Firebase project; add a Realtime Database in locked mode; paste `database.rules.json` into its Rules tab and publish; enable Email/Password sign-in.
 2. Add an admin user under Authentication, then add `admins/<that user's UID> = true` in the database. Only UIDs listed there can read or change donor records.
 3. Register a Web app in Project settings and paste its config into the SETTINGS block at the top of `index.html`.
-4. Upload `index.html` to a public GitHub repository, turn on GitHub Pages, and add `<username>.github.io` to Authentication → Settings → Authorized domains.
+4. Upload `index.html` to a public GitHub repository, turn on GitHub Pages, and add `skssf-kothaparambu.github.io` to Authentication → Settings → Authorized domains.
 
 While `apiKey` is empty the page runs in demo mode and stores data only in the visitor's own browser.
