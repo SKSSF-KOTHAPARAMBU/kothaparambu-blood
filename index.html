@@ -314,12 +314,12 @@ footer div{max-width:1040px;margin:0 auto;padding:16px}
             <div class="field full"><label for="r-name"><span data-i18n="fName"></span> <span class="req">*</span></label><input type="text" id="r-name" maxlength="80" autocomplete="name"></div>
             <div class="field"><label for="r-phone"><span data-i18n="fPhone"></span> <span class="req">*</span></label><input type="tel" id="r-phone" inputmode="tel" maxlength="17" placeholder="98xxxxxxxx" autocomplete="tel"></div>
             <div class="field"><label for="r-age"><span data-i18n="fAge"></span> <span class="req">*</span></label><input type="number" id="r-age" min="18" max="65" inputmode="numeric" placeholder="18 - 65"></div>
+            <div class="field full"><label for="r-place"><span data-i18n="fPlace"></span> <span class="req">*</span></label><input type="text" id="r-place" maxlength="80" autocomplete="address-level2"></div>
             <details class="full more" id="r-more">
               <summary data-i18n="moreT"></summary>
               <div class="fgrid">
                 <div class="field"><label for="r-gender" data-i18n="fGender"></label><select id="r-gender"><option value="" data-i18n="optSelect"></option><option value="M" data-i18n="optMale"></option><option value="F" data-i18n="optFemale"></option></select></div>
                 <div class="field"><label for="r-last" data-i18n="fLast"></label><input type="date" id="r-last"></div>
-                <div class="field"><label for="r-place" data-i18n="fPlace"></label><input type="text" id="r-place" maxlength="80"></div>
                 <div class="field"><label for="r-district" data-i18n="fDistrict"></label><select id="r-district"></select></div>
                 <div class="field full"><label for="r-unit" data-i18n="fUnit"></label><input type="text" id="r-unit" maxlength="80"></div>
               </div>
@@ -508,7 +508,7 @@ ml:{
   heroTitle:'രക്തം നൽകാം,<br><span>ജീവൻ രക്ഷിക്കാം</span>',
   heroSub:`SKSSF ${CFG.unitMl} യൂണിറ്റിന്റെ രക്തദാതാക്കളുടെ പട്ടികയിൽ നിങ്ങളുടെ പേരും ചേർക്കൂ. രക്തം ആവശ്യം വരുമ്പോൾ കൃത്യമായ ആളെ പെട്ടെന്ന് കണ്ടെത്താൻ ഇത് സഹായിക്കും.`,
   ctaRegister:'ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യൂ', ctaShare:'WhatsApp-ൽ പങ്കിടൂ',
-  step1T:'രജിസ്റ്റർ ചെയ്യുക', step1P:'രക്തഗ്രൂപ്പ്, പേര്, ഫോൺ, പ്രായം എന്നിവ നൽകുക.',
+  step1T:'രജിസ്റ്റർ ചെയ്യുക', step1P:'രക്തഗ്രൂപ്പ്, പേര്, ഫോൺ, പ്രായം, സ്ഥലം എന്നിവ നൽകുക.',
   step2T:'വിവരങ്ങൾ സുരക്ഷിതം', step2P:'യൂണിറ്റ് അഡ്മിന്മാർക്ക് മാത്രമേ പട്ടിക കാണാൻ കഴിയൂ.',
   step3T:'ആവശ്യം വരുമ്പോൾ വിളിക്കും', step3P:'നിങ്ങളുടെ ഗ്രൂപ്പ് ആവശ്യമായാൽ അഡ്മിൻ നിങ്ങളെ ബന്ധപ്പെടും.',
   whoT:'ആർക്കൊക്കെ രക്തം നൽകാം?',
@@ -526,7 +526,7 @@ ml:{
   btnSubmit:'രജിസ്റ്റർ ചെയ്യുക', btnClear:'മായ്ക്കുക', btnAgain:'മറ്റൊരാളെ രജിസ്റ്റർ ചെയ്യുക',
   doneT:'രജിസ്ട്രേഷൻ പൂർത്തിയായി', doneP:'ജസാകല്ലാഹു ഖൈർ. നിങ്ങളുടെ കൂട്ടുകാരെയും കുടുംബാംഗങ്ങളെയും രജിസ്റ്റർ ചെയ്യിക്കൂ.',
   doneLine:(n,b)=>`${n} (${b}) പട്ടികയിൽ ചേർത്തു.`,
-  eName:'പേര് നൽകുക.', ePhone:'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.', eAge:'പ്രായം 18-നും 65-നും ഇടയിലായിരിക്കണം.', eBlood:'രക്തഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക.', eLast:'അവസാനം നൽകിയ തീയതി ഭാവിയിലാകരുത്.', eConsent:'ബന്ധപ്പെടാനുള്ള സമ്മതം ടിക്ക് ചെയ്യുക.',
+  eName:'പേര് നൽകുക.', ePhone:'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.', eAge:'പ്രായം 18-നും 65-നും ഇടയിലായിരിക്കണം.', eBlood:'രക്തഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക.', ePlace:'സ്ഥലം നൽകുക.', eLast:'അവസാനം നൽകിയ തീയതി ഭാവിയിലാകരുത്.', eConsent:'ബന്ധപ്പെടാനുള്ള സമ്മതം ടിക്ക് ചെയ്യുക.',
   eExists:'ഈ നമ്പർ നേരത്തെ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. മാറ്റം വേണമെങ്കിൽ യൂണിറ്റ് അഡ്മിനെ അറിയിക്കുക.',
   eNet:'സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.', saving:'സേവ് ചെയ്യുന്നു…',
   loginT:'അഡ്മിൻ ലോഗിൻ', loginSub:'യൂണിറ്റ് ചുമതലപ്പെടുത്തിയവർക്ക് മാത്രം.', loginDemo:'ഡെമോ മോഡ്: ഏത് ഇമെയിലും പാസ്‌വേഡും നൽകി കയറാം.',
@@ -562,7 +562,7 @@ en:{
   heroTitle:'Give blood,<br><span>save a life</span>',
   heroSub:`Add your name to the SKSSF ${CFG.unitEn} unit donor list. When someone needs blood, we can find the right person quickly.`,
   ctaRegister:'Register now', ctaShare:'Share on WhatsApp',
-  step1T:'Register', step1P:'Give your blood group, name, phone and age.',
+  step1T:'Register', step1P:'Give your blood group, name, phone, age and place.',
   step2T:'Your details stay private', step2P:'Only unit admins can see the list.',
   step3T:'We call when needed', step3P:'If your group is needed, an admin will contact you.',
   whoT:'Who can donate?',
@@ -580,7 +580,7 @@ en:{
   btnSubmit:'Register', btnClear:'Clear', btnAgain:'Register another person',
   doneT:'Registration complete', doneP:'JazakAllah khair. Ask your friends and family to register too.',
   doneLine:(n,b)=>`${n} (${b}) was added to the list.`,
-  eName:'Enter the name.', ePhone:'Enter a valid 10-digit mobile number.', eAge:'Age must be between 18 and 65.', eBlood:'Choose a blood group.', eLast:'The last donation date cannot be in the future.', eConsent:'Tick the consent box.',
+  eName:'Enter the name.', ePhone:'Enter a valid 10-digit mobile number.', eAge:'Age must be between 18 and 65.', eBlood:'Choose a blood group.', ePlace:'Enter the place.', eLast:'The last donation date cannot be in the future.', eConsent:'Tick the consent box.',
   eExists:'This number is already registered. Ask a unit admin to change the details.',
   eNet:'Could not save. Check your internet connection and try again.', saving:'Saving…',
   loginT:'Admin login', loginSub:'Only for people authorised by the unit.', loginDemo:'Demo mode: any email and password will sign in.',
@@ -776,10 +776,12 @@ $('reg-form').addEventListener('submit', async e => {
   if (!phone) return bad('r-phone', 'ePhone');
   if (!Number.isInteger(age) || age < 18 || age > 65) return bad('r-age', 'eAge');
   if (!blood) return bad('r-blood', 'eBlood');
+  const place = $('r-place').value.trim().replace(/\s+/g, ' ');
+  if (place.length < 2) return bad('r-place', 'ePlace');
   if (last && last > today()) return bad('r-last', 'eLast');
   if (!$('r-consent').checked) return bad('r-consent', 'eConsent');
   if (me && me.isAdmin && donors.some(d => d.phone === phone)) return bad('r-phone', 'eExists');
-  const entry = { name, age, gender: $('r-gender').value, phone, blood, place: $('r-place').value.trim(), district: $('r-district').value, unit: $('r-unit').value.trim(), lastDonation: last, available: true };
+  const entry = { name, age, gender: $('r-gender').value, phone, blood, place, district: $('r-district').value, unit: $('r-unit').value.trim(), lastDonation: last, available: true };
   const btn = $('reg-submit'); btn.disabled = true; btn.textContent = t('saving'); setMsg('reg-msg', '');
   try {
     await store.register(entry);
@@ -900,6 +902,7 @@ $('edit-form').addEventListener('submit', async e => {
   const name = $('e-name').value.trim(), age = Number($('e-age').value), last = $('e-last').value;
   if (name.length < 2) return setMsg('edit-msg', t('eName'));
   if (!Number.isInteger(age) || age < 18 || age > 65) return setMsg('edit-msg', t('eAge'));
+  if ($('e-place').value.trim().length < 2) return setMsg('edit-msg', t('ePlace'));
   if (last && last > today()) return setMsg('edit-msg', t('eLast'));
   try {
     await store.update(editing, { name, age, blood: $('e-blood').value, gender: $('e-gender').value, lastDonation: last, place: $('e-place').value.trim(), unit: $('e-unit').value.trim(), notes: $('e-notes').value.trim(), available: $('e-available').checked });
